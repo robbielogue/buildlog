@@ -833,6 +833,21 @@
           <button type="button" class="btn btn-danger" id="btnResetSamplePrompt">Reload D30 Sample Build</button>
         </div>
       </section>
+
+      <!-- Self-Hosted App Source Code Export (One-Tap Copy for GitHub / Koder) -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">BuildLog Studio App Source (<code>index.html</code>)</h2>
+        </div>
+        <p style="margin-top:0; color:var(--text-muted); font-size:0.94rem;">
+          Copy or download the complete, clean single-file source code of <strong>BuildLog Studio</strong> itself so you can paste updates directly into GitHub Pages or edit in Koder.
+        </p>
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary" id="btnCopyAppSource">Copy App Source Code</button>
+          <button type="button" class="btn btn-dark" id="btnDownloadAppSource">Download index.html</button>
+        </div>
+        <p id="appSourceCopyStatus" style="margin:10px 0 0; font-size:0.86rem; font-weight:600; color:var(--green);" class="hidden"></p>
+      </section>
     </div>
   </main>
 
@@ -846,6 +861,7 @@
     const STORAGE_KEY = 'buildlog_studio_projects_v1';
     const ACTIVE_ID_KEY = 'buildlog_studio_active_id_v1';
 
+    let CLEAN_APP_SOURCE = '';
     let projects = [];
     let activeProjectId = null;
     let currentExportFormat = 'html'; // 'html' or 'md'
@@ -939,8 +955,8 @@
             id: uid('step'),
             title: 'Deploying to GitHub Pages with Custom Icons, manifest.json & Guided Access',
             instructions:
-              'To make both apps fast and reliable in the shop without third-party hosting limits, each project is deployed directly from its GitHub repository to GitHub Pages alongside a manifest.json and custom icon assets (IMG_0982.jpeg and IMG_1017.jpeg).\n\nOn the iPhone, iOS Shortcuts launch the URLs straight into Bluefy from custom home-screen icons. Enabling passcode-locked Guided Access during a labeling session prevents the screen from auto-locking mid-print when your hands are full of fasteners and totes.',
-            photoPrompt: 'Suggested Shot: iPhone home screen showing the custom ToteVault and LabelMaker shortcut icons on the workbench.',
+              'To host each single-file app reliably with zero third-party hosting limits, deploy directly from a public GitHub repository to GitHub Pages:\n1. Create a public lowercase repository (such as robbielogue/totevault, robbielogue/labelmaker, or robbielogue/buildlog) and upload index.html, manifest.json, and icon-512.png (using custom icon assets like IMG_0982.jpeg / IMG_1017.jpeg) into the root folder.\n2. Open the repository\'s Settings tab (or More > Settings on mobile) and tap Pages in the menu.\n3. Under Build and deployment, keep Source set to Deploy from a branch, change Branch from None to main with folder / (root), and click Save.\n4. Wait ~60 seconds for GitHub Pages to build the live URL (https://robbielogue.github.io/<repo>/), then open it in Safari and tap Share > Add to Home Screen—or launch through iOS Shortcuts with passcode-locked Guided Access so the iPhone screen stays awake on the workbench.',
+            photoPrompt: 'Suggested Shot: GitHub Settings > Pages screen showing Branch: main saved, plus iPhone home screen with custom shortcut icons.',
             photos: [],
             links: [
               { id: uid('lnk'), label: 'ToteVault GitHub Repository', url: 'https://github.com/robbielogue/totevault' },
@@ -1631,10 +1647,47 @@ ${stepsHtml}
       }
     }
 
+    /**
+     * Reliably copies a string to the clipboard across desktop browsers,
+     * iOS Safari, and Bluefy using navigator.clipboard with an off-screen textarea fallback.
+     */
+    async function copyTextReliably(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (err) {
+          // Fall through to execCommand fallback (e.g. inside sandboxed iframes)
+        }
+      }
+      const tempTa = document.createElement('textarea');
+      tempTa.value = text;
+      tempTa.setAttribute('readonly', '');
+      tempTa.style.position = 'fixed';
+      tempTa.style.top = '0';
+      tempTa.style.left = '-9999px';
+      tempTa.style.opacity = '0';
+      document.body.appendChild(tempTa);
+      tempTa.focus();
+      tempTa.select();
+      tempTa.setSelectionRange(0, text.length);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(tempTa);
+      return ok;
+    }
+
     /* ==========================================================================
        EVENT LISTENERS & INITIALIZATION
        ========================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
+      // Capture pristine initial HTML before any dynamic DOM rendering mutates containers
+      CLEAN_APP_SOURCE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
       loadProjects();
       renderProjectSelector();
       renderEditor();
@@ -1860,6 +1913,37 @@ ${stepsHtml}
           switchView('editor');
           showToast('Sample D30 build loaded');
         });
+      });
+
+      // One-Tap Copy Full App Source Code (index.html)
+      document.getElementById('btnCopyAppSource').addEventListener('click', async () => {
+        const btn = document.getElementById('btnCopyAppSource');
+        const statusEl = document.getElementById('appSourceCopyStatus');
+        const sourceToCopy = CLEAN_APP_SOURCE || ('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+        const copied = await copyTextReliably(sourceToCopy);
+
+        if (copied) {
+          const originalLabel = btn.textContent;
+          btn.textContent = 'Copied full index.html!';
+          statusEl.textContent = `Copied pristine index.html (${(sourceToCopy.length / 1024).toFixed(1)} KB) — ready to paste into GitHub or Koder.`;
+          statusEl.classList.remove('hidden');
+          showToast('Copied full index.html!');
+          setTimeout(() => {
+            btn.textContent = originalLabel;
+          }, 2600);
+        } else {
+          statusEl.textContent = 'Clipboard blocked in this view — use "Download index.html" right next to this button.';
+          statusEl.style.color = 'var(--danger)';
+          statusEl.classList.remove('hidden');
+          showToast('Clipboard blocked — use Download index.html');
+        }
+      });
+
+      // One-Tap Download Full App index.html
+      document.getElementById('btnDownloadAppSource').addEventListener('click', () => {
+        const sourceToSave = CLEAN_APP_SOURCE || ('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+        triggerDownload(sourceToSave, 'index.html', 'text/html');
+        showToast('Downloaded index.html');
       });
     });
 
