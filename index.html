@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>BuildLog Studio — Maker Step-by-Step Documentation</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <style>
+    /* ==========================================================================
+       BUILDLOG STUDIO — INDUSTRIAL WORKSHOP THEME (ZERO EXTERNAL DEPENDENCIES)
+       Designed for high contrast, large touch targets on iPhone (Safari/Bluefy),
+       desktop browsers, and easy readability/editing in Koder.
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-header: #0f172a;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #f8fafc;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --accent: #d97706;       /* Workshop Amber */
+      --accent-hover: #b45309;
+      --accent-soft: #fef3c7;
+      --accent-text: #92400e;
+      --blue: #0284c7;
+      --blue-soft: #e0f2fe;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Header & Top Toolbar */
+    header.app-header {
+      background-color: var(--bg-header);
+      color: var(--text-light);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 5px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .storage-pill {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    /* Main Container */
+    main.container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 14px 80px;
+    }
+
+    /* Project Switcher & Action Bar */
+    .toolbar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .project-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .project-select-wrap {
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    select, input[type="text"], input[type="url"], textarea {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      color: var(--text-main);
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+    }
+
+    /* Buttons (Large Touch Targets >= 44px) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 9px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      cursor: pointer;
+      text-decoration: none;
+      user-select: none;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-dark {
+      background: var(--bg-header);
+      border-color: var(--bg-header);
+      color: #fff;
+    }
+
+    .btn-dark:hover {
+      background: #1e293b;
+    }
+
+    .btn-blue {
+      background: var(--blue-soft);
+      border-color: #bae6fd;
+      color: #0369a1;
+    }
+
+    .btn-blue:hover {
+      background: #bae6fd;
+    }
+
+    .btn-green {
+      background: var(--green-soft);
+      border-color: #bbf7d0;
+      color: var(--green);
+    }
+
+    .btn-green:hover {
+      background: #bbf7d0;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Mode Tabs (Editor vs Live Instructable Preview vs Export/Backup) */
+    .view-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--text-main);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Cards & Form Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    /* Parts / Materials List */
+    .part-item {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr 1.5fr auto;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid #e2e8f0;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .part-item {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Step Cards */
+    .step-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-left: 6px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .step-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-badge {
+      background: var(--bg-header);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    /* Photo Slots inside Steps */
+    .photo-section {
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .photo-prompt-banner {
+      background: var(--accent-soft);
+      border: 1px solid #fde68a;
+      color: var(--accent-text);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .photo-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      background: #e2e8f0;
+      display: block;
+    }
+
+    .photo-card-body {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Links inside Steps */
+    .link-section {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .link-row {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .link-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       INSTRUCTABLE / BLOG ARTICLE PREVIEW STYLES
+       ========================================================================== */
+    .article-preview {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .article-hero {
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+    }
+
+    .article-hero h2 {
+      margin: 0 0 10px;
+      font-size: 1.65rem;
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .meta-tag {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .article-summary {
+      font-size: 1.05rem;
+      color: #1e293b;
+      background: var(--bg-subtle);
+      padding: 14px 16px;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      margin: 0;
+    }
+
+    .parts-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 24px;
+      font-size: 0.94rem;
+    }
+
+    .parts-table th, .parts-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .parts-table th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 0.8rem;
+    }
+
+    .preview-step {
+      margin-bottom: 30px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .preview-step:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .preview-step h3 {
+      font-size: 1.3rem;
+      margin: 0 0 10px;
+      color: var(--bg-header);
+    }
+
+    .preview-step-num {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .preview-photos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .preview-figure {
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-subtle);
+    }
+
+    .preview-figure img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      background: #0f172a;
+      display: block;
+    }
+
+    .preview-figure figcaption {
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .preview-placeholder-box {
+      border: 2px dashed #cbd5e1;
+      background: #f8fafc;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin: 12px 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .preview-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .preview-link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      background: var(--blue-soft);
+      color: #0369a1;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      border: 1px solid #bae6fd;
+    }
+
+    /* Export Textarea */
+    .export-output {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      min-height: 220px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-color: #334155;
+    }
+
+    /* Toast Notification & Custom Confirm Banner (Never uses alert/confirm) */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--bg-header);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      z-index: 100;
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .confirm-bar {
+      background: var(--danger-soft);
+      border: 1.5px solid #f87171;
+      color: #7f1d1d;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP APPLICATION HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge">BuildLog</span>
+        <h1>BuildLog Studio</h1>
+      </div>
+      <div class="storage-pill" id="storageIndicator" title="Browser localStorage space used">
+        Storage: 0 KB
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PROJECT SELECTOR & BUILD MANAGEMENT BAR -->
+    <section class="toolbar-card" aria-label="Build Log Project Controls">
+      <div class="project-row">
+        <div class="project-select-wrap">
+          <select id="projectSelect" aria-label="Select Build Log Project"></select>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary" id="btnNewBuild">+ New Build</button>
+          <button type="button" class="btn" id="btnDuplicateBuild" title="Clone current build as a template">Duplicate</button>
+          <button type="button" class="btn btn-danger" id="btnDeleteBuildPrompt">Delete</button>
+        </div>
+      </div>
+
+      <!-- Inline Confirmation Box (Replaces browser confirm()) -->
+      <div id="confirmBox" class="confirm-bar hidden">
+        <span id="confirmMessage">Are you sure?</span>
+        <div class="btn-group">
+          <button type="button" class="btn btn-danger btn-sm" id="btnConfirmYes">Yes, Proceed</button>
+          <button type="button" class="btn btn-sm" id="btnConfirmNo">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW MODE SWITCHER -->
+    <nav class="view-tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-view="editor" role="tab">1. Edit Build Steps</button>
+      <button type="button" class="tab-btn" data-view="preview" role="tab">2. Instructable Preview</button>
+      <button type="button" class="tab-btn" data-view="export" role="tab">3. Export &amp; Backup</button>
+    </nav>
+
+    <!-- ======================================================================
+         VIEW 1: STEP-BY-STEP BUILD EDITOR
+         ====================================================================== -->
+    <div id="viewEditor">
+      <!-- Project Metadata Card -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Project Overview &amp; Metadata</h2>
+          <span style="font-size:0.82rem; color:var(--text-muted);">Auto-saves locally</span>
+        </div>
+
+        <div class="field-group">
+          <label for="metaTitle">Build Title</label>
+          <input type="text" id="metaTitle" placeholder="e.g., Custom Bluetooth Label Printing & Garage Inventory System" />
+        </div>
+
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="metaAuthor">Maker / Author Handle</label>
+            <input type="text" id="metaAuthor" placeholder="e.g., rjeblogue" />
+          </div>
+          <div class="field-group">
+            <label for="metaStatus">Build Status</label>
+            <input type="text" id="metaStatus" placeholder="e.g., Workshop Tested / In Progress" />
+          </div>
+          <div class="field-group">
+            <label for="metaDifficulty">Difficulty / Time</label>
+            <input type="text" id="metaDifficulty" placeholder="e.g., Intermediate • Weekend Build" />
+          </div>
+          <div class="field-group">
+            <label for="metaPlatforms">Target Publish Venues</label>
+            <input type="text" id="metaPlatforms" placeholder="e.g., GitHub Pages, Hackaday.io, Personal Blog" />
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-bottom:0;">
+          <label for="metaSummary">Introduction &amp; Problem Solved (The "Why")</label>
+          <textarea id="metaSummary" rows="3" placeholder="Summarize what you built, what problem it solves in the shop, and how the pieces fit together..."></textarea>
+        </div>
+      </section>
+
+      <!-- Parts, Tools & Software Card -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Parts, Hardware &amp; Software Stack</h2>
+          <button type="button" class="btn btn-sm btn-blue" id="btnAddPart">+ Add Item</button>
+        </div>
+        <div id="partsContainer"></div>
+      </section>
+
+      <!-- Ordered Build Steps Container -->
+      <div id="stepsContainer"></div>
+
+      <!-- Bottom Add Step Action -->
+      <div style="text-align:center; margin-top: 12px;">
+        <button type="button" class="btn btn-primary" id="btnAddStep" style="width:100%; max-width:360px; font-size:1rem;">
+          + Add Next Build Step
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         VIEW 2: INSTRUCTABLE / BLOG ARTICLE PREVIEW
+         ====================================================================== -->
+    <div id="viewPreview" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <span style="font-size:0.9rem; color:var(--text-muted); font-weight:600;">
+          Formatted article preview — ready to publish or share
+        </span>
+        <div class="btn-group">
+          <button type="button" class="btn btn-sm btn-dark" onclick="switchView('export')">Go to Export &rarr;</button>
+        </div>
+      </div>
+      <article id="articlePreviewContainer" class="article-preview"></article>
+    </div>
+
+    <!-- ======================================================================
+         VIEW 3: EXPORT (HTML / MARKDOWN) & JSON BACKUP / RESTORE
+         ====================================================================== -->
+    <div id="viewExport" class="hidden">
+      <!-- Clean HTML & Markdown Export -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Publish-Ready Article Export</h2>
+        </div>
+        <p style="margin-top:0; color:var(--text-muted); font-size:0.94rem;">
+          Generate a standalone HTML page (for GitHub Pages or your own site) or clean Markdown (for GitHub READMEs, Hackaday.io, or static blogs).
+        </p>
+        <div class="btn-group" style="margin-bottom:14px;">
+          <button type="button" class="btn btn-primary" id="btnGenHtml">Generate Clean HTML</button>
+          <button type="button" class="btn btn-dark" id="btnGenMd">Generate Markdown (.md)</button>
+          <button type="button" class="btn btn-green" id="btnCopyExport">Copy to Clipboard</button>
+          <button type="button" class="btn btn-blue" id="btnDownloadExport">Download File</button>
+        </div>
+        <textarea id="exportTextarea" class="export-output" readonly placeholder="Click 'Generate Clean HTML' or 'Generate Markdown' above..."></textarea>
+      </section>
+
+      <!-- Offline JSON Backup & LocalSend Transfer -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Offline JSON Backup &amp; Restore</h2>
+        </div>
+        <p style="margin-top:0; color:var(--text-muted); font-size:0.94rem;">
+          Export all build logs (including compressed photos) to a <code>.json</code> file so you can move drafts between your iPhone and Linux shop machine via <strong>LocalSend</strong> or AirDrop.
+        </p>
+        <div class="btn-group">
+          <button type="button" class="btn btn-dark" id="btnExportJson">Download All Builds (.json)</button>
+          <label class="btn btn-blue" style="cursor:pointer;">
+            Import JSON Backup
+            <input type="file" id="inputImportJson" accept=".json,application/json" style="display:none;" />
+          </label>
+          <button type="button" class="btn btn-danger" id="btnResetSamplePrompt">Reload D30 Sample Build</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Floating Toast Feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       BUILDLOG STUDIO — APPLICATION LOGIC & PRE-LOADED D30 BUILD LOG
+       ========================================================================== */
+    const STORAGE_KEY = 'buildlog_studio_projects_v1';
+    const ACTIVE_ID_KEY = 'buildlog_studio_active_id_v1';
+
+    let projects = [];
+    let activeProjectId = null;
+    let currentExportFormat = 'html'; // 'html' or 'md'
+    let pendingConfirmAction = null;
+
+    /**
+     * Generates a simple unique ID for projects, steps, parts, and photos.
+     */
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    /**
+     * Returns the pre-loaded Phomemo D30 + ToteVault + LabelMaker build log
+     * based on our progress so far, giving the user an immediate, consistent template.
+     */
+    function createSampleD30Project() {
+      return {
+        id: 'proj_d30_labelmaker_totevault',
+        title: 'Custom Bluetooth Label Printing & Garage Inventory System (Phomemo D30 + ToteVault + LabelMaker)',
+        author: 'rjeblogue',
+        status: 'Workshop Tested / Active Rollout',
+        difficulty: 'Intermediate • Iterative Single-File Web Apps',
+        platforms: 'GitHub Pages, Hackaday.io, Personal Build Blog',
+        updatedAt: new Date().toISOString(),
+        summary:
+          'Proprietary label-printer apps lock your layouts behind accounts, clunky interfaces, and cloud subscriptions—and they do nothing to help you actually find where an item lives six months later. To organize a garage full of storage totes, Shed 1, and five 41-drawer hardware cabinets, I built two zero-backend, single-file HTML web apps hosted on GitHub Pages: ToteVault (for 5-character QR code and photo tote tracking) and LabelMaker (for direct Web Bluetooth 12x40mm thermal printing on a Phomemo D30 and alphabetical hardware drawer indexing).',
+        parts: [
+          {
+            id: uid('part'),
+            name: 'Phomemo D30 / D30N Thermal Label Printer',
+            category: 'Hardware',
+            notes: '12x40mm white & yellow aftermarket tape rolls + original RFID spool ring'
+          },
+          {
+            id: uid('part'),
+            name: 'iPhone + Bluefy Web Bluetooth Browser',
+            category: 'Mobile / Shop UI',
+            notes: 'Runs Web Bluetooth directly to D30; paired with iOS Shortcuts & passcode-locked Guided Access to keep screen awake'
+          },
+          {
+            id: uid('part'),
+            name: 'Koder App + Linux Shop Machine (thinkpad-shop)',
+            category: 'Dev & Sync',
+            notes: 'Single-file HTML editing on iPhone/desktop + LocalSend for offline JSON backup transfers'
+          },
+          {
+            id: uid('part'),
+            name: 'Garage Totes & Five 41-Drawer Hardware Cabinets',
+            category: 'Shop Storage',
+            notes: 'Locations mapped across Garage North Wall & Shed 1; each cabinet has 40 small drawers (5x8) + 1 full-width top tray'
+          },
+          {
+            id: uid('part'),
+            name: 'ToteVault Web App',
+            category: 'Custom Software',
+            notes: 'https://robbielogue.github.io/totevault/ — 5-char QR code & photo tote inventory'
+          },
+          {
+            id: uid('part'),
+            name: 'LabelMaker Web App',
+            category: 'Custom Software',
+            notes: 'https://robbielogue.github.io/labelmaker/ — Direct BLE 12x40mm printer & A–Z cabinet index'
+          }
+        ],
+        steps: [
+          {
+            id: uid('step'),
+            title: 'Separating Large Tote QR Tracking from Fast 12x40mm Drawer Labels',
+            instructions:
+              'Early on, it became clear that big storage totes and tiny hardware drawers solve two different physical problems. Large totes along the Garage North Wall and inside Shed 1 hold mixed gear and benefit from ToteVault—where each tote gets a unique 5-character ID, a scannable QR label, and photos of what is inside.\n\nBy contrast, printing tiny QR codes for 200+ individual drawers across five 41-drawer cabinets wastes label space and slows down shop work. Splitting the workflow into two purpose-built single-file apps kept ToteVault focused on visual tote inventory while giving LabelMaker one job: cranking out crisp, plain-text 12x40mm thermal labels in seconds.',
+            photoPrompt: 'Suggested Shot: Side-by-side comparison of a QR-labeled storage tote and a 12x40mm D30 label stuck to a small hardware cabinet drawer.',
+            photos: [],
+            links: [
+              { id: uid('lnk'), label: 'ToteVault Live App (GitHub Pages)', url: 'https://robbielogue.github.io/totevault/' },
+              { id: uid('lnk'), label: 'LabelMaker Live App (GitHub Pages)', url: 'https://robbielogue.github.io/labelmaker/' }
+            ]
+          },
+          {
+            id: uid('step'),
+            title: 'Direct Web Bluetooth Printing on iPhone via Bluefy & Single-File HTML',
+            instructions:
+              'Both apps are engineered as self-contained single-file HTML applications backed by browser localStorage. Keeping HTML, CSS, and JavaScript in one file means there is no build pipeline, no server to maintain, and easy direct editing in Koder right on the iPhone.\n\nBecause standard iOS Safari does not expose the Web Bluetooth API, running LabelMaker inside the Bluefy browser unlocks direct BLE communication with the Phomemo D30. LabelMaker renders clean 1-bit monochrome text onto an HTML5 Canvas sized for 12x40mm tape and streams the raster bytes straight to the printer over Bluetooth.',
+            photoPrompt: 'Suggested Shot: iPhone running Bluefy with LabelMaker connected over Bluetooth while a 12x40mm label feeds out of the Phomemo D30.',
+            photos: [],
+            links: [
+              { id: uid('lnk'), label: 'LabelMaker Source Repository', url: 'https://github.com/robbielogue/labelmaker' }
+            ]
+          },
+          {
+            id: uid('step'),
+            title: 'Deploying to GitHub Pages with Custom Icons, manifest.json & Guided Access',
+            instructions:
+              'To make both apps fast and reliable in the shop without third-party hosting limits, each project is deployed directly from its GitHub repository to GitHub Pages alongside a manifest.json and custom icon assets (IMG_0982.jpeg and IMG_1017.jpeg).\n\nOn the iPhone, iOS Shortcuts launch the URLs straight into Bluefy from custom home-screen icons. Enabling passcode-locked Guided Access during a labeling session prevents the screen from auto-locking mid-print when your hands are full of fasteners and totes.',
+            photoPrompt: 'Suggested Shot: iPhone home screen showing the custom ToteVault and LabelMaker shortcut icons on the workbench.',
+            photos: [],
+            links: [
+              { id: uid('lnk'), label: 'ToteVault GitHub Repository', url: 'https://github.com/robbielogue/totevault' },
+              { id: uid('lnk'), label: 'LabelMaker GitHub Repository', url: 'https://github.com/robbielogue/labelmaker' }
+            ]
+          },
+          {
+            id: uid('step'),
+            title: 'Alphabetical Label Lists & Cross-App Cabinet Number Search',
+            instructions:
+              'Once the D30 printing pipeline was dialed in, LabelMaker evolved from a single-label utility into a structured drawer index. Saved labels are stored in a persistent alphabetical (A–Z) list with quick manual entry, print triggers, and delete controls.\n\nEach hardware drawer label now carries a Cabinet Number tag (covering Cabinets 1 through 5, and scalable up to 10 cabinets). Because each 41-drawer unit has 40 small drawers (5 rows x 8 columns) plus 1 full-width top tray, tagging items by cabinet number lets ToteVault search find small parts like snap rings or grommets right alongside tote contents—without putting a QR code on every drawer.',
+            photoPrompt: 'Suggested Shot: Front view of the 41-drawer hardware cabinets showing yellow and white 12x40mm labels organized across rows.',
+            photos: [],
+            links: []
+          },
+          {
+            id: uid('step'),
+            title: 'Garage & Shed Rollout + Offline JSON Backups via LocalSend',
+            instructions:
+              'With the software workflow stabilized, physical rollout focused on mapping clear location zones—starting with Garage North Wall and Shed 1—so every tote and cabinet has an unambiguous home.\n\nBecause localStorage lives per-browser on each device, both apps include one-click JSON export and restore (such as totevault-backup-2026-12-04.json). Using LocalSend over the local shop Wi-Fi moves snapshots cleanly between the iPhone and thinkpad-shop without relying on cloud accounts.',
+            photoPrompt: 'Suggested Shot: Labeled storage totes stacked along Garage North Wall and inside Shed 1.',
+            photos: [],
+            links: []
+          },
+          {
+            id: uid('step'),
+            title: 'Workshop Troubleshooting: Phomemo D30 Battery, Gears & RFID Ring Notes',
+            instructions:
+              'During heavy shop use, I opened the D30 housing to inspect power and paper-feed reliability:\n1. Battery Health: Measured the internal 18650 lithium cell directly at 4.15V, confirming healthy charge capacity.\n2. Drive & Sensor Check: Verified the plastic gear train, paper sensor alignment, and internal antenna coil.\n3. RFID Spool Ring Compatibility: Newer D30 units read an RFID tag built into the OEM spool holder. When running generic 12x40mm white or yellow label rolls, keeping the original OEM RFID spool ring seated properly avoids "no paper" or spool-recognition hiccups.',
+            photoPrompt: 'Suggested Shot: Inside the opened Phomemo D30 showing the 18650 battery cell, antenna coil, and OEM RFID spool ring.',
+            photos: [],
+            links: []
+          }
+        ]
+      };
+    }
+
+    /**
+     * Loads projects from localStorage, or initializes with the sample D30 build log.
+     */
+    function loadProjects() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            projects = parsed;
+          }
+        }
+      } catch (err) {
+        console.error('Error reading localStorage:', err);
+      }
+
+      if (projects.length === 0) {
+        projects = [createSampleD30Project()];
+        saveProjects(false);
+      }
+
+      const savedActive = localStorage.getItem(ACTIVE_ID_KEY);
+      if (savedActive && projects.some(p => p.id === savedActive)) {
+        activeProjectId = savedActive;
+      } else {
+        activeProjectId = projects[0].id;
+      }
+    }
+
+    /**
+     * Saves all projects to localStorage and updates the storage usage pill.
+     */
+    function saveProjects(showIndicator = false) {
+      try {
+        const serialized = JSON.stringify(projects);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        localStorage.setItem(ACTIVE_ID_KEY, activeProjectId);
+        updateStorageIndicator(serialized.length);
+        if (showIndicator) {
+          showToast('Saved locally');
+        }
+      } catch (err) {
+        console.error('Storage quota error:', err);
+        showToast('Storage full! Export JSON backup or remove large photos.');
+      }
+    }
+
+    function updateStorageIndicator(byteLength) {
+      const el = document.getElementById('storageIndicator');
+      if (!el) return;
+      const kb = (byteLength / 1024).toFixed(1);
+      el.textContent = byteLength > 1024 * 1024
+        ? `Storage: ${(byteLength / (1024 * 1024)).toFixed(2)} MB`
+        : `Storage: ${kb} KB`;
+    }
+
+    function getActiveProject() {
+      return projects.find(p => p.id === activeProjectId) || projects[0];
+    }
+
+    /**
+     * Displays a non-blocking floating toast notification.
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2600);
+    }
+
+    /**
+     * Custom inline confirmation banner (replaces window.confirm).
+     */
+    function askConfirmation(message, onConfirm) {
+      const box = document.getElementById('confirmBox');
+      const msgEl = document.getElementById('confirmMessage');
+      msgEl.textContent = message;
+      pendingConfirmAction = onConfirm;
+      box.classList.remove('hidden');
+    }
+
+    function hideConfirmation() {
+      document.getElementById('confirmBox').classList.add('hidden');
+      pendingConfirmAction = null;
+    }
+
+    /* ==========================================================================
+       IMAGE COMPRESSION HELPER (HTML5 CANVAS -> LIGHTWEIGHT JPEG DATA URL)
+       ========================================================================== */
+    function compressImageFile(file, maxWidth = 1000, quality = 0.74) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve(dataUrl);
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* ==========================================================================
+       RENDERING: PROJECT SELECTOR, EDITOR, PARTS, STEPS & PREVIEW
+       ========================================================================== */
+    function renderProjectSelector() {
+      const select = document.getElementById('projectSelect');
+      select.innerHTML = '';
+      projects.forEach(proj => {
+        const opt = document.createElement('option');
+        opt.value = proj.id;
+        opt.textContent = proj.title || 'Untitled Build Log';
+        if (proj.id === activeProjectId) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderEditor() {
+      const proj = getActiveProject();
+      if (!proj) return;
+
+      document.getElementById('metaTitle').value = proj.title || '';
+      document.getElementById('metaAuthor').value = proj.author || '';
+      document.getElementById('metaStatus').value = proj.status || '';
+      document.getElementById('metaDifficulty').value = proj.difficulty || '';
+      document.getElementById('metaPlatforms').value = proj.platforms || '';
+      document.getElementById('metaSummary').value = proj.summary || '';
+
+      renderParts();
+      renderSteps();
+    }
+
+    function renderParts() {
+      const proj = getActiveProject();
+      const container = document.getElementById('partsContainer');
+      container.innerHTML = '';
+
+      if (!proj.parts || proj.parts.length === 0) {
+        container.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem; margin:0;">No parts or tools listed yet. Click "+ Add Item" above.</p>`;
+        return;
+      }
+
+      proj.parts.forEach((part, idx) => {
+        const row = document.createElement('div');
+        row.className = 'part-item';
+        row.innerHTML = `
+          <input type="text" value="${escapeAttr(part.name)}" placeholder="Part / Software Name" data-field="name" />
+          <input type="text" value="${escapeAttr(part.category)}" placeholder="Category (Hardware/App)" data-field="category" />
+          <input type="text" value="${escapeAttr(part.notes)}" placeholder="Specs, location, or URL" data-field="notes" />
+          <button type="button" class="btn btn-danger btn-sm" title="Remove item">Remove</button>
+        `;
+
+        row.querySelectorAll('input').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            part[e.target.dataset.field] = e.target.value;
+            proj.updatedAt = new Date().toISOString();
+            saveProjects(false);
+          });
+        });
+
+        row.querySelector('button').addEventListener('click', () => {
+          proj.parts.splice(idx, 1);
+          saveProjects(true);
+          renderParts();
+        });
+
+        container.appendChild(row);
+      });
+    }
+
+    function renderSteps() {
+      const proj = getActiveProject();
+      const container = document.getElementById('stepsContainer');
+      container.innerHTML = '';
+
+      proj.steps.forEach((step, index) => {
+        const card = document.createElement('section');
+        card.className = 'step-card';
+
+        // Header + Reorder / Delete Controls
+        const topDiv = document.createElement('div');
+        topDiv.className = 'step-top';
+        topDiv.innerHTML = `
+          <span class="step-badge">STEP ${index + 1} OF ${proj.steps.length}</span>
+          <div class="btn-group">
+            <button type="button" class="btn btn-sm" data-action="up" ${index === 0 ? 'disabled' : ''}>&uarr; Up</button>
+            <button type="button" class="btn btn-sm" data-action="down" ${index === proj.steps.length - 1 ? 'disabled' : ''}>&darr; Down</button>
+            <button type="button" class="btn btn-danger btn-sm" data-action="delete">Delete Step</button>
+          </div>
+        `;
+
+        topDiv.querySelector('[data-action="up"]').addEventListener('click', () => {
+          if (index > 0) {
+            [proj.steps[index - 1], proj.steps[index]] = [proj.steps[index], proj.steps[index - 1]];
+            saveProjects(true);
+            renderSteps();
+          }
+        });
+
+        topDiv.querySelector('[data-action="down"]').addEventListener('click', () => {
+          if (index < proj.steps.length - 1) {
+            [proj.steps[index + 1], proj.steps[index]] = [proj.steps[index], proj.steps[index + 1]];
+            saveProjects(true);
+            renderSteps();
+          }
+        });
+
+        topDiv.querySelector('[data-action="delete"]').addEventListener('click', () => {
+          askConfirmation(`Delete Step ${index + 1}: "${step.title || 'Untitled Step'}"?`, () => {
+            proj.steps.splice(index, 1);
+            saveProjects(true);
+            renderSteps();
+          });
+        });
+
+        card.appendChild(topDiv);
+
+        // Step Title & Instructions
+        const fieldsDiv = document.createElement('div');
+        fieldsDiv.innerHTML = `
+          <div class="field-group">
+            <label>Step ${index + 1} Heading</label>
+            <input type="text" class="step-title-input" value="${escapeAttr(step.title)}" placeholder="e.g., Wiring the PWM Controller or Printing Cabinet Labels" />
+          </div>
+          <div class="field-group">
+            <label>Step Instructions, Wiring / Code Notes &amp; Lessons Learned</label>
+            <textarea class="step-body-input" rows="5" placeholder="Write clear, practical instructions...">${escapeHtml(step.instructions)}</textarea>
+          </div>
+        `;
+
+        fieldsDiv.querySelector('.step-title-input').addEventListener('input', (e) => {
+          step.title = e.target.value;
+          proj.updatedAt = new Date().toISOString();
+          saveProjects(false);
+        });
+
+        fieldsDiv.querySelector('.step-body-input').addEventListener('input', (e) => {
+          step.instructions = e.target.value;
+          proj.updatedAt = new Date().toISOString();
+          saveProjects(false);
+        });
+
+        card.appendChild(fieldsDiv);
+
+        // Photo Attachments Section
+        const photoSec = document.createElement('div');
+        photoSec.className = 'photo-section';
+
+        const promptHtml = step.photoPrompt
+          ? `<div class="photo-prompt-banner">
+               <span>${escapeHtml(step.photoPrompt)}</span>
+               <button type="button" class="btn btn-sm" style="min-height:28px; padding:2px 8px; font-size:0.78rem;" data-clear-prompt>Dismiss Tip</button>
+             </div>`
+          : '';
+
+        photoSec.innerHTML = `
+          ${promptHtml}
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <strong style="font-size:0.9rem;">Step Photos (${step.photos.length})</strong>
+            <div class="btn-group">
+              <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+                + Add Photo(s)
+                <input type="file" accept="image/*" multiple style="display:none;" class="photo-file-input" />
+              </label>
+              <button type="button" class="btn btn-sm" data-add-img-url>+ Image URL</button>
+            </div>
+          </div>
+          <div class="photo-grid"></div>
+        `;
+
+        const clearPromptBtn = photoSec.querySelector('[data-clear-prompt]');
+        if (clearPromptBtn) {
+          clearPromptBtn.addEventListener('click', () => {
+            step.photoPrompt = '';
+            saveProjects(false);
+            renderSteps();
+          });
+        }
+
+        // Handle local photo upload + Canvas compression
+        photoSec.querySelector('.photo-file-input').addEventListener('change', async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (files.length === 0) return;
+          showToast(`Compressing ${files.length} photo(s)...`);
+          for (const file of files) {
+            try {
+              const compressedUrl = await compressImageFile(file);
+              step.photos.push({
+                id: uid('img'),
+                src: compressedUrl,
+                caption: file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ')
+              });
+            } catch (err) {
+              console.error('Image compression failed:', err);
+              showToast('Could not process one of the images.');
+            }
+          }
+          saveProjects(true);
+          renderSteps();
+        });
+
+        // Handle adding an external image URL (e.g. raw GitHub image URL)
+        photoSec.querySelector('[data-add-img-url]').addEventListener('click', () => {
+          step.photos.push({
+            id: uid('img'),
+            src: 'https://placehold.co/800x500/0f172a/f8fafc?text=Paste+GitHub+or+Image+URL+Below',
+            caption: 'Photo caption',
+            isUrlEditable: true
+          });
+          saveProjects(true);
+          renderSteps();
+        });
+
+        // Render attached photos
+        const photoGrid = photoSec.querySelector('.photo-grid');
+        step.photos.forEach((photo, pIdx) => {
+          const pCard = document.createElement('div');
+          pCard.className = 'photo-card';
+          pCard.innerHTML = `
+            <img src="${escapeAttr(photo.src)}" alt="${escapeAttr(photo.caption || 'Step photo')}" onerror="this.src='https://placehold.co/600x400/e2e8f0/475569?text=Image+Preview'" />
+            <div class="photo-card-body">
+              ${photo.isUrlEditable ? `<input type="url" class="photo-url-input" value="${escapeAttr(photo.src)}" placeholder="https://..." style="font-size:0.84rem; padding:6px 8px;" />` : ''}
+              <input type="text" class="photo-cap-input" value="${escapeAttr(photo.caption)}" placeholder="Photo caption..." style="font-size:0.86rem; padding:6px 8px;" />
+              <button type="button" class="btn btn-danger btn-sm" style="min-height:32px;">Remove Photo</button>
+            </div>
+          `;
+
+          if (photo.isUrlEditable) {
+            pCard.querySelector('.photo-url-input').addEventListener('input', (e) => {
+              photo.src = e.target.value;
+              pCard.querySelector('img').src = e.target.value;
+              saveProjects(false);
+            });
+          }
+
+          pCard.querySelector('.photo-cap-input').addEventListener('input', (e) => {
+            photo.caption = e.target.value;
+            saveProjects(false);
+          });
+
+          pCard.querySelector('button').addEventListener('click', () => {
+            step.photos.splice(pIdx, 1);
+            saveProjects(true);
+            renderSteps();
+          });
+
+          photoGrid.appendChild(pCard);
+        });
+
+        card.appendChild(photoSec);
+
+        // Reference Links Section
+        const linkSec = document.createElement('div');
+        linkSec.className = 'link-section';
+        linkSec.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <strong style="font-size:0.9rem;">Reference Links (${step.links.length})</strong>
+            <button type="button" class="btn btn-sm btn-blue" data-add-link>+ Add Link</button>
+          </div>
+          <div class="links-list"></div>
+        `;
+
+        linkSec.querySelector('[data-add-link]').addEventListener('click', () => {
+          step.links.push({ id: uid('lnk'), label: '', url: 'https://' });
+          saveProjects(true);
+          renderSteps();
+        });
+
+        const linksList = linkSec.querySelector('.links-list');
+        step.links.forEach((lnk, lIdx) => {
+          const lRow = document.createElement('div');
+          lRow.className = 'link-row';
+          lRow.innerHTML = `
+            <input type="text" class="lnk-label" value="${escapeAttr(lnk.label)}" placeholder="Link Title (e.g., GitHub Repo)" />
+            <input type="url" class="lnk-url" value="${escapeAttr(lnk.url)}" placeholder="https://..." />
+            <button type="button" class="btn btn-danger btn-sm">Remove</button>
+          `;
+
+          lRow.querySelector('.lnk-label').addEventListener('input', (e) => {
+            lnk.label = e.target.value;
+            saveProjects(false);
+          });
+
+          lRow.querySelector('.lnk-url').addEventListener('input', (e) => {
+            lnk.url = e.target.value;
+            saveProjects(false);
+          });
+
+          lRow.querySelector('button').addEventListener('click', () => {
+            step.links.splice(lIdx, 1);
+            saveProjects(true);
+            renderSteps();
+          });
+
+          linksList.appendChild(lRow);
+        });
+
+        card.appendChild(linkSec);
+        container.appendChild(card);
+      });
+    }
+
+    /**
+     * Renders the finished Instructable / Blog Article Preview.
+     */
+    function renderPreview() {
+      const proj = getActiveProject();
+      const container = document.getElementById('articlePreviewContainer');
+      if (!proj) return;
+
+      const partsRows = (proj.parts || [])
+        .map(p => `
+          <tr>
+            <td><strong>${escapeHtml(p.name)}</strong></td>
+            <td>${escapeHtml(p.category)}</td>
+            <td>${linkifyText(escapeHtml(p.notes))}</td>
+          </tr>
+        `).join('');
+
+      const stepsHtml = (proj.steps || [])
+        .map((step, i) => {
+          const paragraphs = (step.instructions || '')
+            .split(/\n+/)
+            .filter(Boolean)
+            .map(p => `<p>${linkifyText(escapeHtml(p))}</p>`)
+            .join('');
+
+          let photosHtml = '';
+          if (step.photos && step.photos.length > 0) {
+            photosHtml = `<div class="preview-photos">` +
+              step.photos.map(ph => `
+                <figure class="preview-figure">
+                  <img src="${escapeAttr(ph.src)}" alt="${escapeAttr(ph.caption)}" />
+                  ${ph.caption ? `<figcaption>${escapeHtml(ph.caption)}</figcaption>` : ''}
+                </figure>
+              `).join('') +
+              `</div>`;
+          } else if (step.photoPrompt) {
+            photosHtml = `<div class="preview-placeholder-box">📷 <em>${escapeHtml(step.photoPrompt)}</em></div>`;
+          }
+
+          let linksHtml = '';
+          if (step.links && step.links.length > 0) {
+            linksHtml = `<div class="preview-links">` +
+              step.links
+                .filter(l => l.url)
+                .map(l => `<a class="preview-link-chip" href="${escapeAttr(l.url)}" target="_blank" rel="noopener noreferrer">🔗 ${escapeHtml(l.label || l.url)}</a>`)
+                .join('') +
+              `</div>`;
+          }
+
+          return `
+            <section class="preview-step">
+              <h3><span class="preview-step-num">Step ${i + 1}:</span> ${escapeHtml(step.title || 'Untitled Step')}</h3>
+              ${photosHtml}
+              ${paragraphs}
+              ${linksHtml}
+            </section>
+          `;
+        }).join('');
+
+      container.innerHTML = `
+        <div class="article-hero">
+          <h2>${escapeHtml(proj.title || 'Untitled Build Log')}</h2>
+          <div class="meta-strip">
+            ${proj.author ? `<span class="meta-tag">By ${escapeHtml(proj.author)}</span>` : ''}
+            ${proj.status ? `<span class="meta-tag">${escapeHtml(proj.status)}</span>` : ''}
+            ${proj.difficulty ? `<span class="meta-tag">${escapeHtml(proj.difficulty)}</span>` : ''}
+            ${proj.platforms ? `<span class="meta-tag">Target: ${escapeHtml(proj.platforms)}</span>` : ''}
+          </div>
+          <p class="article-summary">${escapeHtml(proj.summary || '')}</p>
+        </div>
+
+        ${partsRows ? `
+          <h3>Parts, Hardware &amp; Software Stack</h3>
+          <table class="parts-table">
+            <thead>
+              <tr><th>Item</th><th>Category</th><th>Notes / Links</th></tr>
+            </thead>
+            <tbody>${partsRows}</tbody>
+          </table>
+        ` : ''}
+
+        ${stepsHtml}
+      `;
+    }
+
+    /* ==========================================================================
+       EXPORT GENERATORS (CLEAN STANDALONE HTML & MARKDOWN)
+       ========================================================================== */
+    function generateCleanHtmlExport() {
+      const proj = getActiveProject();
+      const partsHtml = (proj.parts || []).map(p =>
+        `    <li><strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.category)}): ${escapeHtml(p.notes)}</li>`
+      ).join('\n');
+
+      const stepsHtml = (proj.steps || []).map((s, idx) => {
+        const imgs = (s.photos || []).map(ph =>
+          `      <figure>\n        <img src="${escapeAttr(ph.src)}" alt="${escapeAttr(ph.caption)}" style="max-width:100%;border-radius:8px;" />\n        <figcaption>${escapeHtml(ph.caption)}</figcaption>\n      </figure>`
+        ).join('\n');
+
+        const lnks = (s.links || []).map(l =>
+          `      <li><a href="${escapeAttr(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.label || l.url)}</a></li>`
+        ).join('\n');
+
+        const paras = (s.instructions || '').split(/\n+/).filter(Boolean).map(p =>
+          `    <p>${escapeHtml(p)}</p>`
+        ).join('\n');
+
+        return `  <section class="step">
+    <h2>Step ${idx + 1}: ${escapeHtml(s.title)}</h2>
+${imgs ? imgs + '\n' : ''}${paras}
+${lnks ? `    <ul>\n${lnks}\n    </ul>\n` : ''}  </section>`;
+      }).join('\n\n');
+
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(proj.title)}</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 820px; margin: 0 auto; padding: 24px 16px; line-height: 1.65; color: #0f172a; background: #f8fafc; }
+    article { background: #fff; padding: 28px; border-radius: 12px; border: 1px solid #cbd5e1; }
+    h1 { line-height: 1.25; margin-top: 0; }
+    .meta { color: #475569; font-size: 0.92rem; margin-bottom: 18px; }
+    .summary { background: #f1f5f9; border-left: 4px solid #d97706; padding: 14px 16px; border-radius: 0 8px 8px 0; }
+    .step { margin-top: 32px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    figure { margin: 16px 0; }
+    figcaption { font-size: 0.88rem; color: #475569; font-style: italic; margin-top: 6px; }
+    a { color: #0284c7; }
+  </style>
+</head>
+<body>
+<article>
+  <h1>${escapeHtml(proj.title)}</h1>
+  <div class="meta">By <strong>${escapeHtml(proj.author)}</strong> • ${escapeHtml(proj.status)} • ${escapeHtml(proj.difficulty)}</div>
+  <p class="summary">${escapeHtml(proj.summary)}</p>
+
+  <h2>Parts, Hardware &amp; Software</h2>
+  <ul>
+${partsHtml}
+  </ul>
+
+${stepsHtml}
+</article>
+</body>
+</html>`;
+    }
+
+    function generateMarkdownExport() {
+      const proj = getActiveProject();
+      let md = `# ${proj.title}\n\n`;
+      md += `**Author:** ${proj.author} | **Status:** ${proj.status} | **Build:** ${proj.difficulty}\n\n`;
+      md += `> ${proj.summary}\n\n`;
+
+      if (proj.parts && proj.parts.length > 0) {
+        md += `## Parts, Hardware & Software Stack\n\n`;
+        proj.parts.forEach(p => {
+          md += `- **${p.name}** (*${p.category}*): ${p.notes}\n`;
+        });
+        md += `\n`;
+      }
+
+      (proj.steps || []).forEach((s, idx) => {
+        md += `## Step ${idx + 1}: ${s.title}\n\n`;
+        if (s.photos && s.photos.length > 0) {
+          s.photos.forEach((ph, pIdx) => {
+            const label = ph.caption || `Step ${idx + 1} Photo ${pIdx + 1}`;
+            // Note: If photo is a local data URI, show a clean filename placeholder so Markdown stays readable
+            const srcRef = ph.src.startsWith('data:')
+              ? `./images/step-${idx + 1}-photo-${pIdx + 1}.jpg`
+              : ph.src;
+            md += `![${label}](${srcRef})\n*${label}*\n\n`;
+          });
+        } else if (s.photoPrompt) {
+          md += `*[Photo Slot: ${s.photoPrompt}]*\n\n`;
+        }
+
+        md += `${s.instructions}\n\n`;
+
+        if (s.links && s.links.length > 0) {
+          md += `**Links:**\n`;
+          s.links.forEach(l => {
+            if (l.url) md += `- [${l.label || l.url}](${l.url})\n`;
+          });
+          md += `\n`;
+        }
+      });
+
+      return md.trim();
+    }
+
+    /* ==========================================================================
+       UTILITY FUNCTIONS (ESCAPING & AUTO-LINKING)
+       ========================================================================== */
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    function linkifyText(escapedStr) {
+      return escapedStr.replace(
+        /(https?:\/\/[^\s<]+)/g,
+        '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:var(--blue); font-weight:600;">$1</a>'
+      );
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+      document.getElementById('viewEditor').classList.toggle('hidden', viewName !== 'editor');
+      document.getElementById('viewPreview').classList.toggle('hidden', viewName !== 'preview');
+      document.getElementById('viewExport').classList.toggle('hidden', viewName !== 'export');
+
+      if (viewName === 'preview') {
+        renderPreview();
+      } else if (viewName === 'export') {
+        const out = document.getElementById('exportTextarea');
+        if (!out.value) {
+          currentExportFormat = 'html';
+          out.value = generateCleanHtmlExport();
+        }
+      }
+    }
+
+    /* ==========================================================================
+       EVENT LISTENERS & INITIALIZATION
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProjects();
+      renderProjectSelector();
+      renderEditor();
+
+      // View Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      // Project Selector Switch
+      document.getElementById('projectSelect').addEventListener('change', (e) => {
+        activeProjectId = e.target.value;
+        saveProjects(false);
+        renderEditor();
+        renderPreview();
+        document.getElementById('exportTextarea').value = '';
+      });
+
+      // + New Build
+      document.getElementById('btnNewBuild').addEventListener('click', () => {
+        const newProj = {
+          id: uid('proj'),
+          title: 'New Workshop Build Log',
+          author: 'rjeblogue',
+          status: 'Draft / In Progress',
+          difficulty: 'Weekend Project',
+          platforms: 'GitHub Pages, Hackaday.io, Personal Blog',
+          updatedAt: new Date().toISOString(),
+          summary: '',
+          parts: [
+            { id: uid('part'), name: '', category: 'Hardware', notes: '' }
+          ],
+          steps: [
+            {
+              id: uid('step'),
+              title: 'Project Goal & Initial Setup',
+              instructions: '',
+              photoPrompt: 'Suggested Shot: Workbench overview of parts before assembly.',
+              photos: [],
+              links: []
+            }
+          ]
+        };
+        projects.unshift(newProj);
+        activeProjectId = newProj.id;
+        saveProjects(true);
+        renderProjectSelector();
+        renderEditor();
+        switchView('editor');
+      });
+
+      // Duplicate Build (Consistency Template)
+      document.getElementById('btnDuplicateBuild').addEventListener('click', () => {
+        const current = getActiveProject();
+        const clone = JSON.parse(JSON.stringify(current));
+        clone.id = uid('proj');
+        clone.title = `${current.title} (Copy)`;
+        clone.updatedAt = new Date().toISOString();
+        projects.unshift(clone);
+        activeProjectId = clone.id;
+        saveProjects(true);
+        renderProjectSelector();
+        renderEditor();
+        showToast('Duplicated build as template');
+      });
+
+      // Delete Build
+      document.getElementById('btnDeleteBuildPrompt').addEventListener('click', () => {
+        if (projects.length <= 1) {
+          showToast('Cannot delete the only remaining build log.');
+          return;
+        }
+        const current = getActiveProject();
+        askConfirmation(`Delete "${current.title}" permanently?`, () => {
+          projects = projects.filter(p => p.id !== current.id);
+          activeProjectId = projects[0].id;
+          saveProjects(true);
+          renderProjectSelector();
+          renderEditor();
+        });
+      });
+
+      // Confirmation Bar Buttons
+      document.getElementById('btnConfirmYes').addEventListener('click', () => {
+        if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+        hideConfirmation();
+      });
+      document.getElementById('btnConfirmNo').addEventListener('click', hideConfirmation);
+
+      // Metadata Auto-Save Listeners
+      const metaMap = {
+        metaTitle: 'title',
+        metaAuthor: 'author',
+        metaStatus: 'status',
+        metaDifficulty: 'difficulty',
+        metaPlatforms: 'platforms',
+        metaSummary: 'summary'
+      };
+      Object.entries(metaMap).forEach(([elId, field]) => {
+        document.getElementById(elId).addEventListener('input', (e) => {
+          const proj = getActiveProject();
+          proj[field] = e.target.value;
+          proj.updatedAt = new Date().toISOString();
+          saveProjects(false);
+          if (field === 'title') renderProjectSelector();
+        });
+      });
+
+      // Add Part
+      document.getElementById('btnAddPart').addEventListener('click', () => {
+        const proj = getActiveProject();
+        proj.parts.push({ id: uid('part'), name: '', category: 'Hardware', notes: '' });
+        saveProjects(true);
+        renderParts();
+      });
+
+      // Add Step
+      document.getElementById('btnAddStep').addEventListener('click', () => {
+        const proj = getActiveProject();
+        const nextNum = proj.steps.length + 1;
+        proj.steps.push({
+          id: uid('step'),
+          title: '',
+          instructions: '',
+          photoPrompt: `Suggested Shot: Clear photo illustrating Step ${nextNum}.`,
+          photos: [],
+          links: []
+        });
+        saveProjects(true);
+        renderSteps();
+      });
+
+      // Export Controls
+      document.getElementById('btnGenHtml').addEventListener('click', () => {
+        currentExportFormat = 'html';
+        document.getElementById('exportTextarea').value = generateCleanHtmlExport();
+        showToast('Clean HTML generated');
+      });
+
+      document.getElementById('btnGenMd').addEventListener('click', () => {
+        currentExportFormat = 'md';
+        document.getElementById('exportTextarea').value = generateMarkdownExport();
+        showToast('Markdown generated');
+      });
+
+      document.getElementById('btnCopyExport').addEventListener('click', () => {
+        const ta = document.getElementById('exportTextarea');
+        if (!ta.value) {
+          ta.value = generateCleanHtmlExport();
+        }
+        ta.select();
+        ta.setSelectionRange(0, 999999);
+        try {
+          document.execCommand('copy');
+          showToast('Copied to clipboard!');
+        } catch (err) {
+          showToast('Select text and copy manually.');
+        }
+      });
+
+      document.getElementById('btnDownloadExport').addEventListener('click', () => {
+        const ta = document.getElementById('exportTextarea');
+        if (!ta.value) {
+          currentExportFormat = 'html';
+          ta.value = generateCleanHtmlExport();
+        }
+        const proj = getActiveProject();
+        const slug = (proj.title || 'build-log')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '')
+          .slice(0, 50);
+        const ext = currentExportFormat === 'md' ? 'md' : 'html';
+        const mime = currentExportFormat === 'md' ? 'text/markdown' : 'text/html';
+        triggerDownload(ta.value, `${slug || 'build-log'}.${ext}`, mime);
+      });
+
+      // JSON Full Backup Export
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const dateStr = new Date().toISOString().slice(0, 10);
+        const payload = JSON.stringify({ app: 'BuildLogStudio', exportedAt: new Date().toISOString(), projects }, null, 2);
+        triggerDownload(payload, `buildlog-backup-${dateStr}.json`, 'application/json');
+        showToast('JSON backup downloaded');
+      });
+
+      // JSON Restore
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const importedList = Array.isArray(parsed) ? parsed : parsed.projects;
+            if (!Array.isArray(importedList) || importedList.length === 0) {
+              throw new Error('Invalid backup structure');
+            }
+            projects = importedList;
+            activeProjectId = projects[0].id;
+            saveProjects(true);
+            renderProjectSelector();
+            renderEditor();
+            showToast(`Restored ${projects.length} build log(s)`);
+          } catch (err) {
+            console.error(err);
+            showToast('Invalid JSON backup file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Reload Sample D30 Build
+      document.getElementById('btnResetSamplePrompt').addEventListener('click', () => {
+        askConfirmation('Add a fresh copy of the Phomemo D30 + ToteVault + LabelMaker sample build?', () => {
+          const sample = createSampleD30Project();
+          sample.id = uid('proj');
+          projects.unshift(sample);
+          activeProjectId = sample.id;
+          saveProjects(true);
+          renderProjectSelector();
+          renderEditor();
+          switchView('editor');
+          showToast('Sample D30 build loaded');
+        });
+      });
+    });
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  </script>
+</body>
+</html>
